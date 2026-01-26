@@ -13,6 +13,7 @@ EXTERN closesocket:PROC
 EXTERN WSAGetLastError:PROC
 EXTERN send:PROC
 EXTERN recv:PROC
+EXTERN setsockopt:PROC
 
 EXTERN log_cstrln:PROC
 EXTERN log_ptr64:PROC
@@ -270,5 +271,20 @@ nr_done:
     add     rsp, 28h
     ret
 net_recv ENDP
+
+; int net_set_timeout(uint64_t s, uint32_t ms)
+net_set_timeout PROC
+    sub     rsp, 48h
+    mov     [rsp+30h], edx ; save ms
+    lea     r9, [rsp+30h]  ; optval ptr
+    mov     dword ptr [rsp+20h], 4 ; optlen
+    
+    ; RCX=s
+    mov     edx, 0FFFFh ; SOL_SOCKET
+    mov     r8d, 1006h  ; SO_RCVTIMEO
+    call    setsockopt
+    add     rsp, 48h
+    ret
+net_set_timeout ENDP
 
 END
